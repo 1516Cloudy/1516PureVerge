@@ -31,7 +31,8 @@ TUN 模式尝试通过 Cloudflare 的 DNS over HTTPS 解析域名，节点域名
 ## 配置和隐私
 
 - 支持含内联 `proxies` 列表的 UTF-8 Clash / Mihomo YAML，单份上限 2 MiB、512 个节点，最多 32 份配置。HTTPS 订阅须直接返回 YAML，不跟随重定向。暂不支持 Base64 链接列表、纯 `proxy-providers` 配置和 YAML 别名。
-- 可识别 `ss`、`trojan`、`vmess`、`vless`、`http`、`socks5`、`hysteria2` 和单端 `wireguard` 的常用字段。只提取支持的节点字段，忽略订阅内的脚本、控制设置、自定义规则和代理组。部分扩展参数可能与服务商配置不兼容。
+- 可识别 `ss`、`trojan`、`vmess`、`vless`、`http`、`socks5`、`hysteria2`、`anytls` 和单端 `wireguard` 的常用字段。只提取支持的节点字段，忽略订阅内的脚本、控制设置、自定义规则和代理组。部分扩展参数可能与服务商配置不兼容。
+- AnyTLS 节点需要支持该协议的 Mihomo 内核。客户端将 `min-idle-session` 限制在 0 到 32 之间，并始终保留证书校验。
 - 只有勾选「保存到本机」才会持久保存配置。`profiles.json` 含**明文节点凭据和订阅地址**，请勿分享、上传或提交。macOS 的数据目录为 `~/Library/Application Support/cloud.1516.pureverge/`，Windows 为 `%APPDATA%\cloud.1516.pureverge\`。
 - 启动时会在应用数据目录中写入本次会话需要的临时配置，内核就绪后移除该文件。本地控制接口使用独立的随机端口和会话密钥。监护进程在客户端关闭控制管道时尝试停止本次启动的内核并清理会话目录。
 - 启用系统代理前会记录恢复信息 `system-proxy.json`。断开或退出时尝试恢复，异常退出后可重开客户端重试。若网络仍异常，请核对操作系统代理设置，确认没有残留的本地代理，并检查其他 VPN 或 TUN 接口。

@@ -108,7 +108,7 @@ fn clean(node: &mut Node) -> Result<(), String> {
     let mandatory: &[&str] = match kind.as_str() {
         "socks5" | "http" => &[],
         "ss" => &["cipher", "password"],
-        "trojan" | "hysteria2" => &["password"],
+        "trojan" | "hysteria2" | "anytls" => &["password"],
         "vmess" | "vless" => &["uuid"],
         "wireguard" => &["ip", "private-key", "public-key"],
         _ => return Err("的协议不受支持".into()),
@@ -156,8 +156,13 @@ fn clean(node: &mut Node) -> Result<(), String> {
         "username" => matches!(kind.as_str(), "http" | "socks5"),
         "password" => matches!(
             kind.as_str(),
-            "http" | "socks5" | "ss" | "trojan" | "hysteria2"
+            "http" | "socks5" | "ss" | "trojan" | "hysteria2" | "anytls"
         ),
+        "idle-session-check-interval"
+        | "idle-session-timeout"
+        | "min-idle-session"
+        | "ip-version"
+        | "udp-over-tcp" => kind == "anytls",
         "cipher" => matches!(kind.as_str(), "ss" | "vmess"),
         "plugin" | "plugin-opts" => kind == "ss",
         "obfs" | "obfs-password" => kind == "hysteria2",
@@ -179,6 +184,20 @@ fn clean(node: &mut Node) -> Result<(), String> {
     });
     for (key, value) in node {
         let allowed = match key.as_str() {
+            "idle-session-check-interval" | "idle-session-timeout" => {
+                if value.as_u64().is_none_or(|n| n > i32::MAX as u64) {
+                    return Err(format!("的 {key} 需要非负的 32 位整数"));
+                }
+                continue;
+            }
+            // An untrusted subscription must not request an unbounded pool of idle sockets.
+            "min-idle-session" if value.as_u64().is_none_or(|n| n > 32) => {
+                return Err("的 min-idle-session 应为 0 到 32 之间的整数".into())
+            }
+            "udp-over-tcp" if !value.is_boolean() => {
+                return Err("的 udp-over-tcp 应为布尔值".into())
+            }
+            "ip-version" if !value.is_string() => return Err("的 ip-version 应为字符串".into()),
             "plugin-opts" => &["mode", "host", "path", "tls", "mux", "headers"][..],
             "ws-opts" => &[
                 "path",
@@ -336,6 +355,79 @@ proxies:
         assert!(!parse("proxies: secret-password")
             .unwrap_err()
             .contains("secret-password"));
+    }
+
+    #[test]
+    fn anytls_requires_a_nonempty_password() {
+        for password in ["", ", password: ''", ", password: '   '"] {
+            let input = format!(
+                "proxies: [{{name: test, type: anytls, server: example.test, port: 443{password}}}]"
+            );
+            assert!(parse(&input).unwrap_err().contains("password"));
+        }
+    }
+
+    #[test]
+    fn anytls_rejects_invalid_session_options() {
+        for option in [
+            "idle-session-timeout: -1",
+            "idle-session-check-interval: 4294967296",
+            "min-idle-session: 33",
+            "ip-version: 6",
+            "udp-over-tcp: 'false'",
+        ] {
+            let input = format!(
+                "proxies: [{{name: test, type: anytls, server: example.test, port: 443, password: sample, {option}}}]"
+            );
+            assert!(parse(&input).is_err(), "{option}");
+        }
+    }
+
+    #[test]
+    fn anytls_keeps_only_safe_options_through_reload_and_rule_config() {
+        let profile = parse(
+            r#"
+proxies:
+  - name: test
+    type: anytls
+    server: proxy.example.test
+    port: 443
+    password: test-password
+    sni: tls.example.test
+    alpn: [h2, http/1.1]
+    udp: true
+    ip-version: ipv4-prefer
+    udp-over-tcp: true
+    idle-session-check-interval: 30
+    idle-session-timeout: 60
+    min-idle-session: 2
+    skip-cert-verify: true
+    dialer-proxy: untrusted
+    certificate: /untrusted
+    private-key: /untrusted
+    plugin-opts: {path: /untrusted}
+"#,
+        )
+        .unwrap();
+        let mut expected = json!({
+            "name": "test", "type": "anytls", "server": "proxy.example.test", "port": 443,
+            "password": "test-password", "sni": "tls.example.test", "alpn": ["h2", "http/1.1"],
+            "udp": true, "ip-version": "ipv4-prefer", "udp-over-tcp": true,
+            "idle-session-check-interval": 30, "idle-session-timeout": 60, "min-idle-session": 2
+        });
+        let saved = serde_json::to_value(&profile).unwrap();
+        assert_eq!(saved["proxies"][0], expected);
+        let restored: Profile = serde_json::from_value(saved).unwrap();
+        assert_eq!(restored.proxies, profile.proxies);
+        let config = restored
+            .config("test", "rule", 7090, false, 9981, KEY)
+            .unwrap();
+        expected["name"] = json!(OUTBOUND);
+        assert_eq!(config["proxies"], json!([expected]));
+        assert_eq!(
+            config["rules"].as_array().unwrap().last().unwrap(),
+            "MATCH,PureVerge"
+        );
     }
 
     #[test]
