@@ -1,0 +1,397 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>1516代理客户端</title>
+    <link rel="stylesheet" href="app.css" />
+    <script src="app.js" defer></script>
+  </head>
+  <body>
+    <!-- Tabler Icons, see docs/Tabler-LICENSE.txt -->
+    <svg aria-hidden="true" style="display: none" xmlns="http://www.w3.org/2000/svg">
+      <symbol id="ico-layout-dashboard" viewBox="0 0 24 24">
+        <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+        <path d="M5 4h4a1 1 0 0 1 1 1v6a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1v-6a1 1 0 0 1 1 -1" />
+        <path d="M5 16h4a1 1 0 0 1 1 1v2a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1v-2a1 1 0 0 1 1 -1" />
+        <path d="M15 12h4a1 1 0 0 1 1 1v6a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1v-6a1 1 0 0 1 1 -1" />
+        <path d="M15 4h4a1 1 0 0 1 1 1v2a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1v-2a1 1 0 0 1 1 -1" />
+      </symbol>
+      <symbol id="ico-stack-2" viewBox="0 0 24 24">
+        <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+        <path d="M12 4l-8 4l8 4l8 -4l-8 -4" />
+        <path d="M4 12l8 4l8 -4" />
+        <path d="M4 16l8 4l8 -4" />
+      </symbol>
+      <symbol id="ico-settings" viewBox="0 0 24 24">
+        <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+        <path
+          d="M10.325 4.317c.426 -1.756 2.924 -1.756 3.35 0a1.724 1.724 0 0 0 2.573 1.066c1.543 -.94 3.31 .826 2.37 2.37a1.724 1.724 0 0 0 1.065 2.572c1.756 .426 1.756 2.924 0 3.35a1.724 1.724 0 0 0 -1.066 2.573c.94 1.543 -.826 3.31 -2.37 2.37a1.724 1.724 0 0 0 -2.572 1.065c-.426 1.756 -2.924 1.756 -3.35 0a1.724 1.724 0 0 0 -2.573 -1.066c-1.543 .94 -3.31 -.826 -2.37 -2.37a1.724 1.724 0 0 0 -1.065 -2.572c-1.756 -.426 -1.756 -2.924 0 -3.35a1.724 1.724 0 0 0 1.066 -2.573c-.94 -1.543 .826 -3.31 2.37 -2.37c1 .608 2.296 .07 2.572 -1.065"
+        />
+        <path d="M9 12a3 3 0 1 0 6 0a3 3 0 0 0 -6 0" />
+      </symbol>
+      <symbol id="ico-help-circle" viewBox="0 0 24 24">
+        <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+        <path d="M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0" />
+        <path d="M12 16v.01" />
+        <path d="M12 13a2 2 0 0 0 .914 -3.782a1.98 1.98 0 0 0 -2.414 .483" />
+      </symbol>
+      <symbol id="ico-power" viewBox="0 0 24 24">
+        <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+        <path d="M7 6a7.75 7.75 0 1 0 10 0" />
+        <path d="M12 4l0 8" />
+      </symbol>
+      <symbol id="ico-plus" viewBox="0 0 24 24">
+        <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+        <path d="M12 5l0 14" />
+        <path d="M5 12l14 0" />
+      </symbol>
+      <symbol id="ico-arrow-up-right" viewBox="0 0 24 24">
+        <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+        <path d="M17 7l-10 10" />
+        <path d="M8 7l9 0l0 9" />
+      </symbol>
+      <symbol id="ico-arrow-down-left" viewBox="0 0 24 24">
+        <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+        <path d="M17 7l-10 10" />
+        <path d="M16 17l-9 0l0 -9" />
+      </symbol>
+      <symbol id="ico-clock-hour-4" viewBox="0 0 24 24">
+        <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+        <path d="M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0" />
+        <path d="M12 12l3 2" />
+        <path d="M12 7v5" />
+      </symbol>
+      <symbol id="ico-refresh" viewBox="0 0 24 24">
+        <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+        <path d="M20 11a8.1 8.1 0 0 0 -15.5 -2m-.5 -4v4h4" />
+        <path d="M4 13a8.1 8.1 0 0 0 15.5 2m.5 4v-4h-4" />
+      </symbol>
+      <symbol id="ico-trash" viewBox="0 0 24 24">
+        <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+        <path d="M4 7l16 0" />
+        <path d="M10 11l0 6" />
+        <path d="M14 11l0 6" />
+        <path d="M5 7l1 12a2 2 0 0 0 2 2h8a2 2 0 0 0 2 -2l1 -12" />
+        <path d="M9 7v-3a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v3" />
+      </symbol>
+      <symbol id="ico-file-text" viewBox="0 0 24 24">
+        <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+        <path d="M14 3v4a1 1 0 0 0 1 1h4" />
+        <path d="M17 21h-10a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2" />
+        <path d="M9 9l1 0" />
+        <path d="M9 13l6 0" />
+        <path d="M9 17l6 0" />
+      </symbol>
+      <symbol id="ico-link" viewBox="0 0 24 24">
+        <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+        <path d="M9 15l6 -6" />
+        <path d="M11 6l.463 -.536a5 5 0 0 1 7.071 7.072l-.534 .464" />
+        <path
+          d="M13 18l-.397 .534a5.068 5.068 0 0 1 -7.127 0a4.972 4.972 0 0 1 0 -7.071l.524 -.463"
+        />
+      </symbol>
+      <symbol id="ico-x" viewBox="0 0 24 24">
+        <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+        <path d="M18 6l-12 12" />
+        <path d="M6 6l12 12" />
+      </symbol>
+      <symbol id="ico-check" viewBox="0 0 24 24">
+        <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+        <path d="M5 12l5 5l10 -10" />
+      </symbol>
+      <symbol id="ico-brand-speedtest" viewBox="0 0 24 24">
+        <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+        <path d="M5.636 19.364a9 9 0 1 1 12.728 0" />
+        <path d="M16 9l-4 4" />
+      </symbol>
+      <symbol id="ico-network" viewBox="0 0 24 24">
+        <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+        <path d="M6 9a6 6 0 1 0 12 0a6 6 0 0 0 -12 0" />
+        <path d="M12 3c1.333 .333 2 2.333 2 6s-.667 5.667 -2 6" />
+        <path d="M12 3c-1.333 .333 -2 2.333 -2 6s.667 5.667 2 6" />
+        <path d="M6 9h12" />
+        <path d="M3 20h7" />
+        <path d="M14 20h7" />
+        <path d="M10 20a2 2 0 1 0 4 0a2 2 0 0 0 -4 0" />
+        <path d="M12 15v3" />
+      </symbol>
+      <symbol id="ico-chevron-right" viewBox="0 0 24 24">
+        <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+        <path d="M9 6l6 6l-6 6" />
+      </symbol>
+      <symbol id="ico-copy" viewBox="0 0 24 24">
+        <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+        <path
+          d="M7 9.667a2.667 2.667 0 0 1 2.667 -2.667h8.666a2.667 2.667 0 0 1 2.667 2.667v8.666a2.667 2.667 0 0 1 -2.667 2.667h-8.666a2.667 2.667 0 0 1 -2.667 -2.667l0 -8.666"
+        />
+        <path
+          d="M4.012 16.737a2.005 2.005 0 0 1 -1.012 -1.737v-10c0 -1.1 .9 -2 2 -2h10c.75 0 1.158 .385 1.5 1"
+        />
+      </symbol>
+      <symbol id="ico-loader-2" viewBox="0 0 24 24">
+        <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+        <path d="M12 3a9 9 0 1 0 9 9" />
+      </symbol>
+      <symbol id="ico-send-2" viewBox="0 0 24 24">
+        <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+        <path
+          d="M5.137 3.135l16.094 7.865h-16.126l-2.015 -5.939a1.555 1.555 0 0 1 .336 -1.591a1.502 1.502 0 0 1 1.631 -.369a1 1 0 0 1 .08 .034zm16.094 9.865l-16.094 7.864a1 1 0 0 1 -.08 .035a1.503 1.503 0 0 1 -1.632 -.37a1.554 1.554 0 0 1 -.335 -1.59l2.015 -5.939h16.126z"
+        />
+      </symbol>
+    </svg>
+    <aside>
+      <div class="brand">
+        <img src="icon.png" alt="" />
+        <div>1516代理客户端<small>PureVerge</small></div>
+      </div>
+      <nav aria-label="主导航">
+        <button data-page="home" aria-current="page">
+          <i data-icon="layout-dashboard"></i>连接概览
+        </button>
+        <button data-page="profiles"><i data-icon="stack-2"></i>配置管理</button>
+        <button data-page="settings"><i data-icon="settings"></i>连接设置</button>
+      </nav>
+      <div class="spacer"></div>
+      <button data-page="guide"><i data-icon="help-circle"></i>使用指南</button>
+      <div class="foot"><span id="indicator"></span><span id="coreState">正在检查内核</span></div>
+    </aside>
+    <main>
+      <header>
+        <h1 id="heading">连接概览</h1>
+        <button class="outline" id="add" data-edit><i data-icon="plus"></i>导入配置</button>
+      </header>
+      <div id="warning" role="alert" hidden></div>
+      <section id="home">
+        <div class="panel dashboard">
+          <div class="hero">
+            <div class="map" aria-hidden="true">
+              <div class="arc"></div>
+              <div class="waypoint"></div>
+              <div class="plane"><i data-icon="send-2"></i></div>
+            </div>
+            <div class="intro">
+              <div class="statusline">
+                <span id="scopeLabel">本地端口</span><span class="sep">/</span
+                ><span id="modeLabel">规则分流</span>
+              </div>
+              <h2 id="status">未连接</h2>
+              <p id="subtitle">正在读取配置…</p>
+              <button class="primary" id="connect">
+                <i data-icon="power"></i><span>启动代理</span>
+              </button>
+            </div>
+          </div>
+          <div class="metrics">
+            <div>
+              <i data-icon="arrow-down-left"></i>
+              <div>
+                下载速度<strong id="down">0 <small>B/s</small></strong>
+              </div>
+            </div>
+            <div>
+              <i data-icon="arrow-up-right"></i>
+              <div>
+                上传速度<strong id="up">0 <small>B/s</small></strong>
+              </div>
+            </div>
+            <div>
+              <i data-icon="clock-hour-4"></i>
+              <div>运行时长<strong id="time">00:00:00</strong></div>
+            </div>
+          </div>
+        </div>
+        <div class="choice">
+          <div class="panel">
+            <div class="row">
+              <h3>代理节点</h3>
+              <button
+                class="plain"
+                id="test"
+                title="经当前节点访问 www.gstatic.com 测试延迟"
+                disabled
+              >
+                <i data-icon="brand-speedtest"></i><span>测延迟</span>
+              </button>
+            </div>
+            <label for="profile">当前配置</label
+            ><select id="profile" data-edit>
+              <option>尚未导入配置</option>
+            </select>
+            <label for="node">出口节点</label
+            ><select id="node" data-edit>
+              <option>暂无可用节点</option>
+            </select>
+          </div>
+          <div class="panel">
+            <div class="row">
+              <h3>路由模式</h3>
+              <button class="plain" data-page="settings">
+                连接设置<i data-icon="chevron-right"></i>
+              </button>
+            </div>
+            <div class="tabs" id="modes" aria-label="路由模式">
+              <button data-edit value="rule" aria-pressed="true">规则</button
+              ><button data-edit value="global">全局</button
+              ><button data-edit value="direct">直连</button>
+            </div>
+            <p id="modeNote">局域网地址直连，其余流量走所选节点。</p>
+            <div class="endpoint">
+              <i data-icon="network"></i><span id="address">127.0.0.1:17890</span
+              ><button
+                class="plain"
+                id="copy"
+                title="复制本地代理地址"
+                aria-label="复制本地代理地址"
+              >
+                <i data-icon="copy"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+      <section id="profiles" hidden>
+        <div id="entries"></div>
+        <p>仅从可信来源导入配置。订阅更新后，旧节点将被替换。</p>
+      </section>
+      <section id="settings" hidden>
+        <div class="panel settings">
+          <h3>接入方式</h3>
+          <label
+            ><input name="scope" type="radio" value="local" checked data-edit /><span
+              >本地端口<small>在需要代理的应用中填写下方地址，支持 HTTP 和 SOCKS5。</small></span
+            ></label
+          >
+          <label
+            ><input name="scope" type="radio" value="system" data-edit /><span
+              >系统代理<small
+                >为遵循系统设置的应用开启 HTTP 和 HTTPS 代理。已有代理或 PAC 时会停止操作。</small
+              ></span
+            ></label
+          >
+          <label
+            ><input name="scope" type="radio" value="tun" data-edit /><span
+              >TUN 虚拟网卡<small
+                >尝试接管系统路由和 DNS。需要内核拥有虚拟网卡权限，可能与其他 VPN 冲突。</small
+              ></span
+            ></label
+          >
+          <div class="row divider">
+            <div>
+              <h3>本地混合端口</h3>
+              <p>只监听 127.0.0.1，可用范围为 1024–65535。</p>
+            </div>
+            <input
+              type="number"
+              min="1024"
+              max="65535"
+              id="port"
+              value="17890"
+              aria-label="本地混合端口"
+              data-edit
+            />
+          </div>
+        </div>
+        <div class="panel info">
+          <h3>Mihomo 内核</h3>
+          <code id="corePath"></code>
+          <p>
+            将可信的 Mihomo 可执行文件安装至 PATH，或设置环境变量 PUREVERGE_CORE
+            为绝对路径，随后重启客户端。
+          </p>
+        </div>
+        <p id="editNote">更改会用于下一次启动代理。接入方式每次打开客户端时默认为本地端口。</p>
+      </section>
+      <section id="guide" hidden>
+        <div class="panel info">
+          <h3>第一次使用</h3>
+          <ol>
+            <li>准备 Mihomo 内核和自己的节点。客户端不提供 VPN 线路。</li>
+            <li>
+              导入 HTTPS 订阅、YAML 文件或粘贴配置。只使用
+              <code>proxies</code> 中的内联节点，不执行订阅中的脚本、规则或控制设置。
+            </li>
+            <li>
+              选择出口节点和路由模式。默认只开放本地端口，在浏览器等应用中填写概览页的代理地址。也可在连接设置中选择系统代理或
+              TUN。
+            </li>
+            <li>
+              点击「启动代理」。启动成功代表本机内核就绪，点击「测延迟」可经节点请求 www.gstatic.com
+              检查可用性。
+            </li>
+          </ol>
+          <h3>哪些连接会经过节点？</h3>
+          <p>
+            规则模式下，回环、内网 IP 和 .local、.lan
+            等本地域名直连。全局模式把接入的请求都交给所选节点。直连模式下流量不经过代理节点。代理协议不一定加密，请使用可信服务。
+          </p>
+          <h3>如何退出？</h3>
+          <p>
+            先断开连接，再退出客户端。系统代理会尝试恢复原设置。如遇异常退出，请重新打开客户端以恢复，并在系统网络设置里确认。
+          </p>
+        </div>
+      </section>
+    </main>
+    <dialog id="importDialog" aria-labelledby="importHeading">
+      <form id="importForm">
+        <div class="row">
+          <h3 id="importHeading">导入配置</h3>
+          <button type="button" class="plain" data-close aria-label="关闭">
+            <i data-icon="x"></i>
+          </button>
+        </div>
+        <div class="tabs" id="sources">
+          <button type="button" value="url" aria-pressed="true">订阅链接</button
+          ><button type="button" value="file">本地文件</button
+          ><button type="button" value="text">粘贴 YAML</button>
+        </div>
+        <label for="title">配置名称</label
+        ><input
+          id="title"
+          required
+          maxlength="56"
+          placeholder="例如，工作网络"
+          autocomplete="off"
+        />
+        <div id="urlField">
+          <label for="url">HTTPS 订阅地址</label
+          ><input
+            type="password"
+            id="url"
+            placeholder="https://…"
+            autocomplete="off"
+            spellcheck="false"
+          />
+        </div>
+        <div id="textField" hidden>
+          <label for="yaml">Clash / Mihomo 配置</label
+          ><textarea
+            id="yaml"
+            placeholder="proxies:&#10;  - {name: …, type: …, server: …, port: …}"
+            spellcheck="false"
+            rows="5"
+          ></textarea>
+        </div>
+        <p id="fileField" hidden>点击下方按钮，从本机选择 .yaml 或 .yml 文件。</p>
+        <p>只读取内联节点，最多 512 个，配置不超过 2 MiB。</p>
+        <label class="save"
+          ><input id="save" type="checkbox" />保存到本机（含明文节点凭据和订阅地址）</label
+        >
+        <div id="importError" role="alert" hidden></div>
+        <div class="actions">
+          <button type="button" data-close class="outline">取消</button
+          ><button type="submit" class="primary" id="submit">导入</button>
+        </div>
+      </form>
+    </dialog>
+    <dialog id="confirmDialog">
+      <h3 id="confirmHeading"></h3>
+      <p id="confirmText"></p>
+      <div class="actions">
+        <button class="outline" data-close>取消</button
+        ><button class="primary" id="proceed">继续</button>
+      </div>
+    </dialog>
+    <div id="toast" role="status" hidden></div>
+  </body>
+</html>

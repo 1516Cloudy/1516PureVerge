@@ -1,0 +1,10 @@
+/target/
+/gen/
+/node_modules/
+.DS_Store
+*.log
+*.local
+.env*
+*.yaml
+*.yml
+!.github/workflows/*.yml
